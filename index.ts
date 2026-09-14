@@ -3,6 +3,7 @@ export {
   loadConfig,
   type HomesteadConfig,
   type EnvironmentContext,
+  type LoadConfigOptions,
 } from "./src/config.ts"
 export {
   prepareEnvironment,
@@ -33,3 +34,22 @@ export {
   type CreateWorkspace,
 } from "./src/workflows.ts"
 export { HerdrSdk, herdrSdkLayer, herdrSdkLayerFromOptions } from "@herdr/sdk"
+export {
+  ClaudeCode,
+  Codex,
+  makeHerdrAgent,
+  type Agent,
+  type AgentSession,
+  type AgentReference,
+  type AgentObservation,
+  type AgentPromptResult,
+  type HerdrAgentOptions,
+} from "./src/agent.ts"
+export {
+  prepareTask,
+  commandCheck,
+  type PrepareTask,
+  type Check,
+  type CheckResult,
+  type CheckRecord,
+} from "./src/task.ts"

@@ -28,6 +28,8 @@ bun run homestead rm feature-a
 
 `homestead.config.ts` is trusted code, loaded from the primary checkout even when operating on a linked worktree. Unsupported configuration keys fail validation.
 
+Personal defaults are opt-in: set `HOMESTEAD_CONFIG` to a trusted config file. Homestead validates both files, then applies the repository's values over the personal defaults. Arrays (`ports`, `setup`, `teardown`) replace rather than concatenate; `[]` clears inherited steps. `env` merges by field. A missing explicitly selected personal file is an error. There is no implicit search that executes files from your home directory. For embedding, `loadConfig(root, { globalConfigPath: null })` disables personal defaults.
+
 ```ts
 import type { HomesteadConfig } from "homestead"
 
@@ -76,6 +78,36 @@ Public operations: `createWorkspace`, `listWorkspaces`, `getWorkspace`, `prepare
 
 Failures retain their typed Effect error channels. Preparation and teardown failures do not silently succeed. A failed or timed-out Herdr request may already have taken effect: inspect before retrying a mutation. Cancelling an operation stops local work; it does not delete its worktree or retract a Herdr request.
 
+## Prepare an agent task
+
+Pass an executable agent wrapper, not a provider string:
+
+```ts
+import { Effect } from "effect"
+import { ClaudeCode, commandCheck, prepareTask } from "homestead"
+
+const prepare = (repository: string) =>
+  Effect.gen(function* () {
+    const task = yield* prepareTask({
+      repository,
+      branch: "fix/login",
+      objective: "Fix the login regression",
+      agent: ClaudeCode,
+      checks: [commandCheck("tests", ["bun", "test"])],
+    })
+    yield* task.session.focus()
+    return task
+  })
+```
+
+Provide the program with `homesteadLayer`; [examples/prepare-task.ts](./examples/prepare-task.ts) is runnable. `ClaudeCode` and `Codex` are values implementing `Agent<E, R>`. You can decorate either value or implement that interface yourself, retaining your own Effect error and dependency types. `makeHerdrAgent` adapts additional agent kinds supported by your Herdr installation. Homestead doesn't embed another Claude Code or Codex runtime. For a later, explicitly requested follow-up, call `task.session.prompt({ text, timeoutMs })` on the returned session or interact directly in its Herdr pane.
+
+The operation prepares a checkout, launches the wrapper in a fresh Herdr tab, submits one objective with a bounded wait, and runs checks only after a submitted turn settles. It returns the same session plus a concise brief and a private JSON review record under the repository's common Git directory (`homestead/reviews`). Records survive worktree removal and include check commands, exit codes, timestamps, observed Git state, and the pane reference; they do not dirty the checkout. Command output goes to the terminal, not the review record. Nonzero checks produce `checks-failed`, not an exception. A skipped prompt, blocked agent, or local wait timeout produces `needs-attention` and skips checks. Timeouts record submission as unknown (`null`), since the prompt may already have reached Herdr. `ready` means configured checks passed, not proof that the objective is correct; no configured checks produces `unverified`.
+
+There is no background automation after the call returns. A timed-out or externally controlled agent may still be working: `needs-attention` is not a promise of exclusive human ownership. Inspect the agent in Herdr before editing or sending another prompt. Transport, configuration, and process-launch failures retain their typed error channels; the checkout is preserved, but these failures may occur before a review record is written. SDK server/request deadlines are also errors, distinct from the local wait deadline. Reviews are snapshots, not certificates for later edits or follow-up turns. There is no automatic prompt retry, push, or merge.
+
+Custom agent wrappers and check definitions can be **named exports** from personal or repository config modules. Import them directly into a workflow; the default export remains strictly validated provisioning config. For example, `export const reviewer = ClaudeCode` is valid alongside `export default { setup: [] }`. Named exports are ordinary TypeScript, not names resolved by a registry or automatically merged by the config loader.
+
 ## Development
 
 ```sh
@@ -89,4 +121,4 @@ The SDK is built from Dillon Mulroy's pinned source with its Effect dependencies
 
 The previous Homestead daemon/RPC, generic file and command services, provider framework, and Worktree/Workspace compatibility APIs have been removed. There is no task queue, PR policy engine, auto-merge, or agent loop in this core.
 
-The next layer can give humans and agents the same task operations, explicit ownership and takeover, and a supervisor that inspects agents and queued work. Prepare and Auto should share preparation, recorded checks, and a review brief; only Auto runs an explicitly configured finish action. These are future compositions, not behaviors implemented by this core.
+The next layer can give humans and agents shared task discovery, explicit ownership and takeover, and a supervisor that inspects agents and queued work. Auto can reuse preparation and verification before an explicitly configured finish action. Durable task scheduling, exclusive ownership, cross-process session reattachment, and Auto are not implemented yet.
