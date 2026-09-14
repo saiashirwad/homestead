@@ -27,7 +27,8 @@
     "lint": "oxlint",
     "typecheck": "tsc --noEmit",
     "test": "bun test",
-    "check": "bun run format:check && bun run lint && bun run typecheck && bun test"
+    "check": "bun run format:check && bun run lint && bun run typecheck && bun test",
+    "test:live": "HERDR_LIVE_TEST=1 bun test tests/herdr-live.test.ts"
   },
   "dependencies": {
     "@effect/platform-bun": "4.0.0-rc.109",
