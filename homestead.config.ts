@@ -1,4 +1,4 @@
-import type { HomesteadConfig } from "./src/types.ts"
+import type { HomesteadConfig } from "./index.ts"
 
 export default {
   setup: [{ label: "install", run: ["bun", "install"] }],

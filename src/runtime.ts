@@ -1,21 +1,13 @@
 import { BunServices } from "@effect/platform-bun"
 import { Layer } from "effect"
-import { GitLive } from "./git/service.ts"
-import { layerWithoutDependencies as worktreeManagerLayer } from "./worktree/manager.ts"
-import { makeWorkspaceManagerLayer, type WorkspaceLiveOptions } from "./workspace/live.ts"
+import { herdrSdkLayerFromOptions, type HerdrConfigOptions } from "@herdr/sdk"
+import { herdrLayerWithoutDependencies } from "./herdr.ts"
 
-export const makeAppLayer = (options: WorkspaceLiveOptions = {}) => {
-  const WorkspaceLive = makeWorkspaceManagerLayer(options)
-  const GitServiceLive = GitLive.pipe(Layer.provide(BunServices.layer))
-  const WorktreeLive = worktreeManagerLayer.pipe(
-    Layer.provide(WorkspaceLive),
-    Layer.provide(GitServiceLive),
-    Layer.provide(BunServices.layer),
+/** One SDK graph, shared by Homestead operations and user-defined Herdr workflows. */
+export const homesteadLayerFromOptions = (options: HerdrConfigOptions) =>
+  Layer.mergeAll(
+    BunServices.layer,
+    herdrLayerWithoutDependencies.pipe(Layer.provideMerge(herdrSdkLayerFromOptions(options))),
   )
-  const ManagersLive = Layer.merge(WorkspaceLive, WorktreeLive)
-  return Layer.mergeAll(ManagersLive, GitServiceLive, BunServices.layer)
-}
 
-export const AppLayer = makeAppLayer()
-
-export type AppServices = Layer.Success<typeof AppLayer>
+export const homesteadLayer = homesteadLayerFromOptions({})

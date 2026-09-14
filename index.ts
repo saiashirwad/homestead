@@ -1,120 +1,35 @@
-export { loadConfig, loadConfigOrUndefined } from "./src/config.ts"
-export { provisionTarget, resolveRepo } from "./src/worktree/index.ts"
 export {
-  WorktreeManager,
-  WorktreeManagerLive,
-  makeWorktreeManagerLayer,
-  type WorktreeManagerApi,
-} from "./src/worktree/manager.ts"
-export {
-  WorkspaceManager,
-  type WorkspaceManagerApi,
-  type CreateWorkspaceError,
-  type RemoveWorkspaceError,
-  type WorkspaceHandleError,
-} from "./src/workspace/manager.ts"
-export {
-  WorkspaceManagerLive,
-  makeWorkspaceManagerLayer,
-  type WorkspaceLiveOptions,
-} from "./src/workspace/live.ts"
-export {
-  WorkspaceProvider,
-  type WorkspaceProviderApi,
-  type ProviderWorkspace,
-  type PreparedWorkspace,
-  type PrepareWorkspaceRequest,
-  type DiscoveredWorkspace,
-} from "./src/workspace/provider.ts"
-export {
-  WorkspaceRegistry,
-  getDefaultWorkspaceRegistryPath,
-  type WorkspaceRegistryApi,
-  type WorkspaceRegistryError,
-  type WorkspaceRegistryOptions,
-} from "./src/workspace/registry.ts"
-export { makeServer, serverLayer } from "./src/rpc/server.ts"
-export { makeClient } from "./src/rpc/client.ts"
-export {
-  HomesteadRpcs,
-  Ping,
-  Shutdown,
-  CreateWorktree,
-  ListWorktrees,
-  RemoveWorktree,
-  CreateWorkspace,
-  GetWorkspace,
-  ListWorkspaces,
-  RemoveWorkspace,
-  ReconcileWorkspaces,
-  ReadWorkspaceFile,
-  WriteWorkspaceFile,
-  StatWorkspaceFile,
-  ListWorkspaceDirectory,
-  MakeWorkspaceDirectory,
-  RemoveWorkspacePath,
-  StartCommand,
-  GetCommandRun,
-  ListCommandRuns,
-  WriteCommandInput,
-  CancelCommand,
-  StreamCommandEvents,
-  getDefaultSocketPath,
-  type HomesteadClient,
-} from "./src/rpc/shared.ts"
-export {
-  InvalidInput,
-  RepositoryNotFound,
-  WorktreeAlreadyExists,
-  WorktreeNotFound,
-  WorktreeRemovalRefused,
-  WorkspaceAlreadyExists,
-  WorkspaceNotFound,
-  WorkspaceHandleNotFound,
-  WorkspaceFileError,
-  WorkspaceRemovalRefused,
-  WorkspacePersistenceFailure,
-  RequestIdConflict,
-  ProvisionFailure,
-  SocketInUseError,
-  SocketStartupError,
-  ConfigNotFound,
-  ConfigInvalid,
-  UsageError,
-  CommandNotFound,
-  CommandStartFailure,
-  CommandInputFailure,
-  CommandPersistenceFailure,
-} from "./src/errors.ts"
-export {
-  WorktreeInfo,
-  RemoveWorktreeResult,
-  WorkspaceInfo,
-  RemoveWorkspaceResult,
-  ProviderCapabilities,
-  WorkspaceFileContent,
-  WorkspaceFileEntry,
-  WorkspaceFileStat,
-  WorkspaceFileType,
-  CommandRun,
-  CommandRunState,
-  CommandEvent,
-  CommandEventType,
-  WorkspaceLifecycleState,
+  ConfigError,
+  loadConfig,
   type HomesteadConfig,
-  type PortSpec,
-  type ServiceSpec,
-  type SetupStep,
-  type TeardownStep,
-  type EnvConfig,
-  type WorktreeContext,
-  type Plan,
-} from "./src/types.ts"
+  type EnvironmentContext,
+} from "./src/config.ts"
 export {
-  CommandRuntime,
-  getDefaultCommandRuntimePath,
-  type CommandRuntimeApi,
-  type CommandRuntimeOptions,
-  type CommandEventsRequest,
-  type StartCommandRequest,
-} from "./src/workspace/commands.ts"
+  prepareEnvironment,
+  teardownEnvironment,
+  EnvironmentError,
+  CommandFailed,
+  type EnvironmentRequest,
+  type PreparedEnvironment,
+} from "./src/environment.ts"
+export {
+  Herdr,
+  HerdrError,
+  herdrLayerWithoutDependencies,
+  type HerdrApi,
+  type HerdrWorkspace,
+} from "./src/herdr.ts"
+export { homesteadLayer, homesteadLayerFromOptions } from "./src/runtime.ts"
+export { GitError, repositoryRoot } from "./src/repository.ts"
+export { initRepository } from "./src/init.ts"
+export {
+  createWorkspace,
+  prepareWorkspace,
+  getWorkspace,
+  listWorkspaces,
+  removeWorkspace,
+  WorkspaceNotFound,
+  WorkspaceDirty,
+  type CreateWorkspace,
+} from "./src/workflows.ts"
+export { HerdrSdk, herdrSdkLayer, herdrSdkLayerFromOptions } from "@herdr/sdk"
