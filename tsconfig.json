@@ -1,24 +1,20 @@
 {
-  "$schema": "./node_modules/@effect/tsgo/schema.json",
   "compilerOptions": {
     "target": "ESNext",
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-    "lib": ["ESNext", "DOM"],
     "types": ["bun", "node"],
     "strict": true,
-    "esModuleInterop": true,
     "skipLibCheck": true,
-    "forceConsistentCasingInFileNames": true,
     "allowImportingTsExtensions": true,
-    "rewriteRelativeImportExtensions": true,
-    "noEmit": true,
-    "plugins": [
-      {
-        "name": "@effect/language-service"
-      }
-    ]
+    "resolveJsonModule": true,
+    "noEmit": true
   },
-  "include": ["src/**/*.ts", "index.ts", "tests/**/*.ts"],
-  "exclude": ["node_modules", ".repos", "*.example.ts"]
+  "include": [
+    "src/**/*.ts",
+    "index.ts",
+    "tests/**/*.ts",
+    "examples/**/*.ts",
+    "homestead.config*.ts"
+  ]
 }
